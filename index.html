@@ -19,7 +19,7 @@
 <style>
   /* ============ Paper and ink ============ */
   :root {
-    --fs: 18px;
+    --fs: 16px;
     --body: "PT Serif", Georgia, "Noto Serif", "Times New Roman", serif;
     --display: "Old Standard TT", "PT Serif", Georgia, "Noto Serif", serif;
     --desk: #d9cdb4;
@@ -100,94 +100,109 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* ============ The book ============ */
-  .book { position: fixed; inset: 0; --tw: 28px; }
-  .leaf {
-    position: absolute; top: 0; bottom: 0;
-    left: calc(var(--tw) + 4px); right: calc(var(--tw) + 4px);
+  .book {
+    position: fixed; left: 0; right: 0; top: 0;
+    height: 100vh; height: 100dvh;
     display: flex; flex-direction: column;
-    padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
-    background: var(--grain), var(--paper);
+    padding: env(safe-area-inset-top) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
   }
-  .edge { position: absolute; top: 0; bottom: 0; width: 4px; background: repeating-linear-gradient(to right, var(--edge-a) 0 1px, var(--edge-b) 1px 2px); }
+  .leaf {
+    flex: 1; min-height: 0; position: relative;
+    display: flex; flex-direction: column;
+    padding: 0 16px;
+    background: var(--grain), var(--paper);
+    border-left: 1px solid var(--rule); border-right: 1px solid var(--rule);
+  }
 
   /* running head */
   .rhead {
     flex: none; height: 42px; position: relative;
-    display: flex; align-items: flex-end; gap: 12px; padding: 0 1px 6px;
+    display: flex; align-items: flex-end; gap: 10px; padding: 0 1px 6px;
     border-bottom: 3px double var(--gold);
     font-family: var(--display); font-size: 13.5px; line-height: 1.2; color: var(--ink-soft);
   }
   .rh-part { flex: 0 1 auto; max-width: 52%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; color: var(--ink); }
   .rh-part.num { color: var(--rubric); letter-spacing: .08em; font-weight: 700; }
   .rh-sub { flex: 1 1 0; min-width: 0; text-align: right; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rh-mark { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; color: var(--rubric); font-size: 15px; }
+  .rh-mark { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; color: var(--rubric); font-size: 15px; pointer-events: none; }
 
-  .frame { flex: 1; min-height: 0; display: flex; padding: 14px 0 8px; position: relative; }
+  .frame { flex: 1; min-height: 0; display: flex; padding: 12px 0 6px; position: relative; }
   .viewport { flex: 1; min-width: 0; position: relative; overflow: hidden; touch-action: pinch-zoom; }
   .flow {
     height: 100%; column-fill: auto;
-    font-size: var(--fs); line-height: 1.58; color: var(--ink);
+    font-size: var(--fs); line-height: 1.55; color: var(--ink);
     orphans: 2; widows: 2;
     will-change: transform;
   }
   .viewport.fade .flow { opacity: 0; }
   .flow { transition: opacity .12s ease; }
 
-  /* foot: contents, ribbon, folio */
+  /* foot: contents left, folio, page-turn buttons in the thumb zone */
   .foot {
-    flex: none; height: 50px; display: flex; align-items: center; gap: 2px;
+    flex: none; display: flex; align-items: center; gap: 8px;
+    padding: 8px 0 max(14px, env(safe-area-inset-bottom));
     border-top: 1px solid var(--rule); font-family: var(--display);
   }
   .txt-btn {
-    min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: none; cursor: pointer;
+    min-height: 48px; min-width: 44px; padding: 0 8px; border: 0; background: none; cursor: pointer;
     font-family: var(--display); font-size: 15.5px; color: var(--ink);
   }
-  .txt-btn:disabled { color: var(--rule); cursor: default; }
-  #menuBtn { padding-left: 0; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
-  .foot .spring { flex: 1; display: flex; justify-content: center; }
+  #menuBtn { flex: none; padding-left: 0; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; }
+  .folio { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 15px; white-space: nowrap; text-align: center; }
+  .folio .of { color: var(--ink-soft); font-size: 13px; }
+  .turns { flex: none; display: flex; gap: 10px; }
+  .turn {
+    width: 56px; height: 48px; display: grid; place-items: center; padding: 0 0 3px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--paper); color: var(--rubric);
+    font-family: var(--display); font-size: 28px; line-height: 1;
+  }
+  .turn:disabled { color: var(--rule); cursor: default; }
+  .turn:active:not(:disabled) { background: var(--tab-bg); }
+
+  /* ribbon tail in the running head: a shortcut back to the marked page */
   .tail {
-    display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px;
+    flex: none; align-self: flex-end; display: flex; align-items: center; gap: 6px;
+    height: 44px; margin: 0 0 -6px; padding: 0 8px;
     border: 0; background: none; cursor: pointer; color: var(--people); font-family: var(--display); font-size: 14px;
   }
   .tail span { white-space: nowrap; }
-  .tail i { display: block; width: 9px; height: 26px; background: var(--violet); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+  .tail i { display: block; width: 9px; height: 24px; background: var(--violet); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
   .tail[hidden] { display: none; }
-  .folio { font-size: 15.5px; white-space: nowrap; text-align: center; min-width: 4.6em; }
-  .folio .of { color: var(--ink-soft); font-size: 13px; }
-  .arrow { font-size: 22px; line-height: 1; color: var(--rubric); }
 
   /* ribbon lying on the marked page */
   .ribbon {
-    position: absolute; top: 0; right: 30%; width: 15px; height: calc(env(safe-area-inset-top) + 50px); z-index: 3;
+    position: absolute; top: 0; right: 30%; width: 15px; height: 50px; z-index: 3;
     background: var(--violet); pointer-events: none;
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
     display: none;
   }
   .ribbon.on { display: block; }
 
-  /* ============ Thumb tabs on the fore-edge ============ */
-  .tab {
-    position: absolute; z-index: 2;
-    top: calc(var(--vt) + var(--i) * (var(--th) + var(--tg)));
-    left: var(--x); width: var(--w, var(--tw)); height: var(--th);
-    display: grid; place-items: center; padding: 0; cursor: pointer;
-    background: var(--tab-bg); color: var(--people);
-    border: 1px solid var(--tab-line);
-    font-family: var(--display); font-size: 13.5px; line-height: 1;
-    overflow: hidden;
+  /* ============ Folder tabs along the top edge of the page ============ */
+  .tabs {
+    flex: none; height: 56px; display: flex; align-items: flex-end; gap: 3px;
+    padding: 6px 15px 0;
   }
-  .tab.right { border-left-color: transparent; }
-  .tab.left { border-right-color: transparent; background: var(--tab-bg-past); color: var(--ink-soft); }
-  .tab.cur { background: var(--violet); color: var(--on-violet); border-color: var(--violet); }
-  .tab .lbl { writing-mode: vertical-rl; white-space: nowrap; display: inline-flex; align-items: center; gap: .45em; }
-  .tab.left .lbl { transform: rotate(180deg); }
-  .tab .tn { font-weight: 700; letter-spacing: .04em; }
-  .tab .tn.up { text-orientation: upright; }
-  .tab.left .tn.up { display: inline-block; transform: rotate(180deg); }
+  .tab {
+    flex: none; min-width: 44px; height: 44px; padding: 0 6px;
+    display: inline-flex; align-items: center; justify-content: center; gap: .35em;
+    border: 1px solid var(--tab-line); border-bottom: 0;
+    background: var(--tab-bg); color: var(--people);
+    font-family: var(--display); font-size: 15px; line-height: 1; white-space: nowrap;
+    cursor: pointer; overflow: hidden;
+  }
+  .tab .tn { font-weight: 700; letter-spacing: .03em; }
+  .tab .tw { display: none; }
+  .tab.past { min-width: 40px; background: var(--tab-bg-past); color: var(--ink-soft); border-color: var(--rule); }
+  .tab.cur {
+    flex: 1 1 auto; min-width: 0; height: 50px;
+    background: var(--violet); color: var(--on-violet); border-color: var(--violet); font-size: 16px;
+  }
+  .tab.cur .tw { display: inline; }
+  .tab.cur.num-only .tw { display: none; }
   .tab.moved { animation: tabin .26s ease-out; }
   @keyframes tabin { from { opacity: 0; } to { opacity: 1; } }
   .tab:focus-visible { outline-offset: -3px; outline-color: var(--rubric); }
-  .book.compact .tab { font-size: 12px; }
 
   /* ============ Typography of the text ============ */
   .flow p { margin: 0 0 .55em; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
@@ -277,7 +292,7 @@
   }
   dialog.sheet[open] { display: flex; flex-direction: column; }
   dialog.sheet::backdrop { background: var(--backdrop); }
-  .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 18px; border-bottom: 3px double var(--gold); }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 6px 18px; border-bottom: 3px double var(--gold); }
   .sheet-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--rubric); }
   .sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 14px; }
   .sheet-foot { flex: none; padding: 2px 18px 10px; border-top: 3px double var(--gold); }
@@ -311,26 +326,30 @@
 
   /* ============ Wide screens: page on the desk, glosses in the margin ============ */
   @media (min-width: 900px) and (min-height: 560px) {
-    .book { --tw: 34px; --leafw: min(960px, calc(100vw - 2 * (var(--tw) + 44px))); }
-    .leaf {
-      top: 22px; bottom: 22px; right: auto;
-      left: calc((100vw - var(--leafw)) / 2); width: var(--leafw);
-      padding: 0 34px; border: 1px solid var(--rule);
+    .book {
+      --leafw: min(960px, calc(100vw - 88px));
+      left: calc((100vw - var(--leafw)) / 2); right: auto; width: var(--leafw);
+      padding: 8px 0 22px;
     }
+    .leaf { padding: 0 34px; border: 1px solid var(--rule); }
+    .tabs { padding: 6px 33px 0; gap: 4px; }
+    .tab { font-size: 15.5px; padding: 0 12px; }
+    .tab.cur { flex: none; padding: 0 20px; font-size: 17px; }
+    .tab.ahead .tw { display: inline; }
+    .tab.first-ahead { margin-left: auto; }
     .rhead { height: 54px; font-size: 15px; border-bottom: 0; padding-bottom: 10px; }
     .rh-mark { bottom: 10px; }
     .ribbon { height: 62px; }
     .frame { border: 3px double var(--frame); padding: 24px 26px 18px; }
     .viewport { background: linear-gradient(var(--rule), var(--rule)) no-repeat; background-size: 1px 100%; background-position: var(--rulex, -10px) 0; }
-    .foot { border-top: 0; height: 56px; }
-    .tab { font-size: 14.5px; }
+    .foot { border-top: 0; padding-top: 10px; padding-bottom: 0; }
     .flow p, .flow li p { text-align: justify; }
     .flow p.cons, .flow p.refrain, .flow p.colophon { text-align: center; }
   }
   /* marginal glosses: rubrics move beside their line */
   .wide .titlepage { margin-right: calc(-1 * (var(--gloss) + var(--gutter))); }
   .viewport.on-title { background: none; }
-  .wide .sub > .rb:not(:last-child) {
+  .wide .sub > .rb:not(:last-of-type) {
     float: right; clear: right;
     width: var(--gloss); margin: .15em calc(-1 * (var(--gloss) + var(--gutter))) .5em 0;
     font-size: .76em; line-height: 1.4; text-align: left; hyphens: auto;
@@ -344,13 +363,13 @@
 <body>
 
 <div class="book" id="book">
-  <div class="edge" id="edgeL" aria-hidden="true"></div>
-  <div class="edge" id="edgeR" aria-hidden="true"></div>
+  <nav class="tabs" id="tabs" aria-label="Части мессы"></nav>
 
   <article class="leaf" id="leaf" aria-roledescription="книга">
     <div class="ribbon" id="ribbon" aria-hidden="true"></div>
     <header class="rhead" id="rhead">
       <span class="rh-part" id="rhPart"></span>
+      <button class="tail" id="tail" type="button" hidden><i aria-hidden="true"></i><span id="tailTxt"></span></button>
       <span class="rh-sub" id="rhSub"></span>
       <span class="rh-mark" id="rhMark" aria-hidden="true">❧</span>
     </header>
@@ -367,7 +386,7 @@
         <span class="tp-orn" aria-hidden="true">❧</span>
         <p class="colophon"><time datetime="2026-11-29">29 ноября 2026</time><br>Первое воскресенье Адвента · год B · цвет фиолетовый</p>
       </div>
-      <div class="hint" aria-hidden="true">Чтобы листать, проведите по странице или коснитесь её края.</div>
+      <div class="hint" aria-hidden="true">Листайте свайпом по странице или кнопками ‹ › внизу.</div>
     </div>
     <h2 class="ph"><span class="t">О дне</span></h2>
     <p class="opening"><span class="dc">С</span>егодня Первое воскресенье Адвента. С него начинается новый литургический год, воскресные чтения идут по году B. Литургический цвет фиолетовый. «Слава в вышних Богу» (Gloria) в Адвенте не поётся, «Верую» читается. Во многих приходах сегодня перед мессой или после приветствия благословляют адвентовский венок и зажигают первую свечу.</p>
@@ -651,8 +670,8 @@
       <p class="pr"><b class="sp">С. или диакон.</b> Идите, месса окончена. <i class="ri">(или: «Идите с миром»)</i></p>
       <p class="pp"><b class="sp">Н.</b> Благодарение Богу.</p>
       <p class="rb">Священник целует алтарь и уходит. Звучит заключительное песнопение.</p>
+      <div class="fin" aria-hidden="true">❧</div>
     </section>
-    <div class="fin" aria-hidden="true">❧</div>
   </section>
   <div id="end"></div>
 
@@ -662,14 +681,14 @@
 
     <footer class="foot">
       <button class="txt-btn" id="menuBtn" type="button" aria-haspopup="dialog">Оглавление</button>
-      <span class="spring"><button class="tail" id="tail" type="button" hidden><i aria-hidden="true"></i><span id="tailTxt"></span></button></span>
-      <button class="txt-btn arrow" id="prevBtn" type="button" aria-label="Предыдущий лист">‹</button>
       <span class="folio" id="folio"><span id="fNum">л. 1</span> <span class="of" id="fOf">из 1</span></span>
-      <button class="txt-btn arrow" id="nextBtn" type="button" aria-label="Следующий лист">›</button>
+      <span class="turns">
+        <button class="turn" id="prevBtn" type="button" aria-label="Предыдущий лист">‹</button>
+        <button class="turn" id="nextBtn" type="button" aria-label="Следующий лист">›</button>
+      </span>
     </footer>
   </article>
 
-  <nav id="tabs" aria-label="Части мессы"></nav>
   <span class="sr-only" id="live" aria-live="polite"></span>
 </div>
 
@@ -856,14 +875,13 @@
 
   /* ---------- tabs, running head, folio ---------- */
   var tabsNav = $('tabs'), tabBtns = [];
+  var ABBR = { 'Евхаристия': 'Евхар.', 'Причастие': 'Прич.' };
   parts.forEach(function (p, i) {
     var b = D.createElement('button');
     b.type = 'button';
-    b.className = 'tab right';
-    b.style.setProperty('--i', i);
-    b.innerHTML = '<span class="lbl"><span class="tn"></span><span class="tw"></span></span>';
+    b.className = 'tab ahead';
+    b.innerHTML = '<span class="tn"></span><span class="tw"></span>';
     b.querySelector('.tn').textContent = p.getAttribute('data-tn');
-    if (p.getAttribute('data-tn') === '†') b.querySelector('.tn').classList.add('up');
     b.querySelector('.tw').textContent = p.getAttribute('data-tw');
     b.addEventListener('click', function () { go(partStart[i]); });
     tabsNav.appendChild(b);
@@ -878,34 +896,23 @@
     return null;
   }
 
-  function layoutEdges() {
-    var b = book.getBoundingClientRect(), l = leaf.getBoundingClientRect(), v = vp.getBoundingClientRect();
-    var wide = wideMQ.matches, tw = wide ? 34 : 28, tg = wide ? 6 : 5;
-    var prog = pages > 1 ? cur / (pages - 1) : 0, maxE = wide ? 10 : 4;
-    var el = Math.round(1 + (maxE - 1) * prog), er = Math.round(1 + (maxE - 1) * (1 - prog));
-    var avail = v.height + (wide ? 30 : 10);
-    var th = Math.floor(Math.min(wide ? 130 : 116, (avail - 5 * tg) / 6));
-    book.classList.toggle('compact', th < 100);
-    var L = l.left - b.left, R = l.right - b.left;
-    $('edgeL').style.cssText = 'left:' + (L - el) + 'px;width:' + el + 'px;top:' + (l.top - b.top) + 'px;bottom:' + (b.bottom - l.bottom) + 'px';
-    $('edgeR').style.cssText = 'left:' + R + 'px;width:' + er + 'px;top:' + (l.top - b.top) + 'px;bottom:' + (b.bottom - l.bottom) + 'px';
-    book.style.setProperty('--vt', (v.top - b.top - (wide ? 18 : 6)) + 'px');
-    book.style.setProperty('--th', th + 'px');
-    book.style.setProperty('--tg', tg + 'px');
+  /* passed parts collapse to the left, the current one opens, the rest wait on the right */
+  function layoutTabs() {
     var cp = partOfPage(cur);
     tabBtns.forEach(function (t, i) {
-      var left = i < cp, isCur = i === cp;
-      var wasLeft = t.classList.contains('left');
-      t.classList.toggle('left', left);
-      t.classList.toggle('right', !left);
-      t.classList.toggle('cur', isCur);
-      var w = tw + (isCur ? 5 : 0);
-      t.style.setProperty('--w', w + 'px');
-      t.style.setProperty('--x', (left ? (L - el - tw) : (R + er - (isCur ? 5 : 0))) + 'px');
-      if (wasLeft !== left) { t.classList.remove('moved'); void t.offsetWidth; t.classList.add('moved'); }
-      if (isCur) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+      var st = i < cp ? 'past' : i === cp ? 'cur' : 'ahead';
+      var was = t.getAttribute('data-st');
+      t.className = 'tab ' + st + (i === cp + 1 ? ' first-ahead' : '');
+      if (was && (was === 'past') !== (st === 'past')) { void t.offsetWidth; t.classList.add('moved'); }
+      t.setAttribute('data-st', st);
+      var full = parts[i].getAttribute('data-tw');
+      t.querySelector('.tw').textContent = full;
+      if (st === 'cur') t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
       t.setAttribute('aria-label', parts[i].getAttribute('data-title') + ', л. ' + (partStart[i] + 1));
     });
+    var c = tabBtns[cp], w = c.querySelector('.tw');
+    if (c.scrollWidth > c.clientWidth + 1 && ABBR[w.textContent]) w.textContent = ABBR[w.textContent];
+    if (c.scrollWidth > c.clientWidth + 1) c.classList.add('num-only');
   }
 
   function updateChrome() {
@@ -935,7 +942,7 @@
       var on = r.getAttribute('data-kind') === 'sub' ? (s && r.getAttribute('data-ref') === s.el.id) : (r.getAttribute('data-ref') === parts[pi].id);
       if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current');
     });
-    layoutEdges();
+    layoutTabs();
   }
 
   /* ---------- contents (with page numbers) ---------- */
@@ -980,9 +987,10 @@
   $('tail').addEventListener('click', function () { go(ribbonPage); });
 
   /* ---------- size & theme ---------- */
-  var sizes = [15, 16, 17, 18, 19, 20, 21, 22, 24, 26];
-  var si = sizes.indexOf(parseInt(store.get('mass-fs'), 10));
-  if (si < 0) si = sizes.indexOf(wideMQ.matches ? 19 : 18);
+  var sizes = [14, 15, 16, 17, 18, 19, 20, 22, 24];
+  var storedFs = parseInt(store.get('mass-fs'), 10), si = -1;
+  if (storedFs > 0) { si = 0; sizes.forEach(function (v, k) { if (v <= storedFs) si = k; }); }
+  if (si < 0) si = sizes.indexOf(wideMQ.matches ? 18 : 16);
   function applySize(save) {
     var a = save ? readingAnchor() : null;
     root.style.setProperty('--fs', sizes[si] + 'px');
@@ -1010,18 +1018,23 @@
   var onScheme = function () { if (root.getAttribute('data-theme') === 'auto') applyTheme('auto', false); };
   if (darkMQ.addEventListener) darkMQ.addEventListener('change', onScheme); else if (darkMQ.addListener) darkMQ.addListener(onScheme);
 
-  /* ---------- input: swipe, tap thirds, keys ---------- */
-  var px = 0, py = 0, pt = 0, down = false, drag = false, ptype = '';
+  /* ---------- input: horizontal swipe (touch/pen), buttons, keys. No tap zones. ---------- */
+  var px = 0, py = 0, pt = 0, down = false, drag = false, locked = false;
   vp.addEventListener('pointerdown', function (e) {
-    if (e.button !== 0) return;
-    down = true; drag = false; px = e.clientX; py = e.clientY; pt = Date.now(); ptype = e.pointerType;
+    if (e.pointerType === 'mouse' || !e.isPrimary) return;
+    var sel = window.getSelection && String(window.getSelection());
+    if (sel) return;                       /* leave selection handles alone */
+    down = true; drag = false; locked = false; px = e.clientX; py = e.clientY; pt = Date.now();
   });
   vp.addEventListener('pointermove', function (e) {
-    if (!down) return;
+    if (!down || locked) return;
     var dx = e.clientX - px, dy = e.clientY - py;
-    if (!drag && ptype !== 'mouse' && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      drag = true; flow.style.transition = 'none';
-      try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+    if (!drag) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { locked = true; return; }   /* mostly vertical: ignore */
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        drag = true; flow.style.transition = 'none';
+        try { vp.setPointerCapture(e.pointerId); } catch (_) {}
+      }
     }
     if (drag) {
       var edge = (cur === 0 && dx > 0) || (cur === pages - 1 && dx < 0);
@@ -1031,26 +1044,14 @@
   function endPointer(e, cancelled) {
     if (!down) return;
     down = false;
-    var dx = e.clientX - px, dy = e.clientY - py, dt = Date.now() - pt;
-    if (drag) {
-      if (!cancelled && (dx < -50 || (dx < -20 && dt < 260))) go(cur + 1);
-      else if (!cancelled && (dx > 50 || (dx > 20 && dt < 260))) go(cur - 1);
-      else go(cur);
-      return;
-    }
-    if (cancelled || Math.abs(dx) > 10 || Math.abs(dy) > 10 || dt > 600) return;
-    var sel = window.getSelection && String(window.getSelection());
-    if (sel) return;
-    var r = leaf.getBoundingClientRect(), x = e.clientX - r.left;
-    if (x < r.width / 3) go(cur - 1);
-    else if (x > r.width * 2 / 3) go(cur + 1);
+    if (!drag) return;
+    var dx = e.clientX - px, dt = Date.now() - pt;
+    var far = Math.abs(dx) > Math.min(70, S * 0.18), flick = Math.abs(dx) > 30 && dt < 280;
+    if (!cancelled && (far || flick)) go(dx < 0 ? cur + 1 : cur - 1);
+    else go(cur);
   }
   vp.addEventListener('pointerup', function (e) { endPointer(e, false); });
   vp.addEventListener('pointercancel', function (e) { endPointer(e, true); });
-  vp.addEventListener('mousemove', function (e) {
-    var r = leaf.getBoundingClientRect(), x = e.clientX - r.left;
-    vp.style.cursor = x < r.width / 3 ? (cur > 0 ? 'w-resize' : '') : x > r.width * 2 / 3 ? (cur < pages - 1 ? 'e-resize' : '') : '';
-  });
   $('prevBtn').addEventListener('click', function () { go(cur - 1); });
   $('nextBtn').addEventListener('click', function () { go(cur + 1); });
   D.addEventListener('keydown', function (e) {
@@ -1063,14 +1064,20 @@
   });
 
   /* ---------- keep the passage on resize / font load ---------- */
-  var rt = 0, pending = null;
-  window.addEventListener('resize', function () {
+  var rt = 0, pending = null, lastH = 0, lastW = 0;
+  function onResize() {
+    var w = vp.clientWidth, h = vp.clientHeight;
+    if (w === lastW && h === lastH && !pending) return;
     if (!pending) pending = readingAnchor();
     clearTimeout(rt);
-    rt = setTimeout(function () { var a = pending; pending = null; paginate(a); }, 140);
-  });
+    rt = setTimeout(function () { var a = pending; pending = null; paginate(a); lastW = vp.clientWidth; lastH = vp.clientHeight; }, 140);
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
   applySize(false);
   paginate(readJSON('mass-pos'));
+  lastW = vp.clientWidth; lastH = vp.clientHeight;
   if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { paginate(readingAnchor()); });
 })();
 </script>
