@@ -719,6 +719,16 @@
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
   function readJSON(k) { try { var v = JSON.parse(store.get(k)); return v && typeof v.i === 'number' ? v : null; } catch (e) { return null; } }
+  /* A new day's Mass opens at the cover: the reading position and the ribbon
+     are remembered only for the same edition of the page (same title and text). */
+  (function () {
+    var s = document.title + document.body.textContent, h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    var day = String(h);
+    if (store.get('mass-day') !== day) {
+      store.del('mass-pos'); store.del('mass-ribbon'); store.set('mass-day', day);
+    }
+  })();
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wideMQ = window.matchMedia('(min-width: 900px) and (min-height: 560px)');
 
@@ -825,16 +835,19 @@
     partStart = parts.map(function (p) { return pageOfEl(p.firstElementChild); });
     subs.forEach(function (s) { s.start = pageOfEl(s.h); });
     ribbonPage = ribbon ? pageOfAnchor(ribbon) : -1;
-    var target = anchor ? pageOfAnchor(anchor) : Math.min(cur, pages - 1);
+    var target = anchor ? ((anchor.n === pages && typeof anchor.p === 'number') ? Math.min(anchor.p, pages - 1) : pageOfAnchor(anchor)) : Math.min(cur, pages - 1);
     buildContents();
     go(target, 'none');
-    if (anchor) posAnchor = anchor;
+    if (anchor) posAnchor = { i: anchor.i, off: anchor.off, p: target, n: pages };
   }
 
   /* ---------- turning pages ---------- */
   var saveTimer = 0, posAnchor = null;
   /* the passage the reader is on; kept across repeated reflows so it never drifts */
-  function readingAnchor() { return posAnchor || (posAnchor = anchorAtPage(cur)); }
+  function readingAnchor() {
+    if (!posAnchor) { var a = anchorAtPage(cur); posAnchor = { i: a.i, off: a.off, p: cur, n: pages }; }
+    return posAnchor;
+  }
   function go(p, mode) {
     if (mode !== 'none') posAnchor = null;
     p = Math.max(0, Math.min(pages - 1, p));
